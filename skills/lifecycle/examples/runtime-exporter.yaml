@@ -1,0 +1,18 @@
+# Exporter (type: exporter, one exporter_io profile named `default`). Each mapped stream is read from
+# the platform (way: input) with its io form, here the tag it is sent under.
+name: http-batch-exporter
+title: HTTP batch exporter
+cluster_name: edge-cluster-1
+runtime:
+  configuration:
+    endpoint_url: https://ingest.example.com/batch
+    flush_interval_seconds: 10
+  resources:
+    - resource: krn:asset:pump-01
+      datastreams:
+        motor_temperature:
+          dynamic_io_type_name: default
+          way: input
+          storage: node-and-cloud
+          configuration:
+            tag: PUMP01.TEMP

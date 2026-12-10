@@ -1,0 +1,52 @@
+# general
+.DS_Store
+.git/
+.travis.yml
+Dockerfile
+Jenkinsfile
+build/
+*.swp
+*.swo
+.github/
+AGENTS.md
+CLAUDE.md
+
+# python
+.venv/
+.python-version
+**/*.pyc
+**/.benchmarks/
+**/.coverage
+**/.ipynb_checkpoints/
+**/.mypy_cache/
+**/.pytest_cache/
+**/__pycache__/
+*.egg-info/
+.eggs/
+.idea/
+.direnv/
+dist/
+docs/_build/
+htmlcov/
+pip-wheel-metadata/
+venv/
+*.whl
+
+# tests and local config
+tests/
+.benchmarks/
+# test config
+config.yaml
+.env
+
+# agent files and plugin artefacts (never part of the image)
+.skills/
+.claude/
+.cursor/
+.codex/
+.ruff_cache/
+
+# retain ignore files
+!.*ignore
+!build/datatype/
+!build/app.yaml

@@ -1,0 +1,31 @@
+spec_version: 5.0.0
+type: app
+
+name: multi-input-decision
+title: Multi Input Decision
+description: Caches the latest value of several inputs per asset and evaluates one decision on a cadence through the publish guard.
+version: 0.1.0
+
+data_streams:
+  inputs:
+    - name: pump_running
+      data_type: boolean
+    - name: flow_rate
+      data_type: number
+  outputs:
+    - name: dry_run_alert
+      data_type: boolean
+parameters:                        # per asset; names the user gives are used verbatim
+  - name: min_flow_rate
+    data_type: number
+  - name: max_input_age_seconds    # staleness: how old an input may be and still count
+    data_type: number
+  - name: action_cooldown_seconds  # re-publish period while the condition persists
+    data_type: number
+ui_schemas:
+  parameters: ui_schemas/parameters.json
+defaults:
+  parameters:
+    min_flow_rate: 5.0
+    max_input_age_seconds: 21600   # 6 h: tracks how often the inputs really update, never the timer
+    action_cooldown_seconds: 3600  # = the output's expiration when it has one

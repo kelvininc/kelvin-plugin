@@ -1,0 +1,24 @@
+spec_version: 5.0.0
+type: app
+
+name: tumbling-window-stats
+title: Tumbling Window Stats
+description: Aggregates a measurement over fixed, non-overlapping time windows and publishes mean and max.
+version: 0.1.0
+
+data_streams:
+  inputs:
+    - name: pressure
+      data_type: number
+  outputs:
+    - name: pressure_mean
+      data_type: number
+    - name: pressure_max
+      data_type: number
+
+ui_schemas:
+  configuration: ui_schemas/configuration.json
+
+defaults:
+  configuration:
+    window_seconds: 60

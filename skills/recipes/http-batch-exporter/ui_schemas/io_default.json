@@ -1,0 +1,8 @@
+{
+  "type": "object",
+  "title": "Export mapping",
+  "properties": {
+    "tag": {"type": "string", "title": "External tag", "description": "Name of the series in the external system"}
+  },
+  "required": ["tag"]
+}

@@ -1,0 +1,25 @@
+spec_version: 5.0.0
+type: app
+
+name: config-driven-poller
+title: Config Driven Poller
+description: Polls an HTTP API for every asset on an interval set in the app configuration and publishes the value; configuration edits apply at the next poll.
+version: 0.1.0
+
+flags:
+  enable_runtime_update:
+    configuration: true  # default false: without it an edit reaches the app only at the next deploy
+
+data_streams:
+  outputs:
+    - name: ambient_temperature
+      data_type: number
+
+ui_schemas:
+  configuration: ui_schemas/configuration.json
+
+defaults:
+  configuration:
+    api_url: http://localhost:8080/readings
+    poll_interval_seconds: 300
+    request_timeout_seconds: 10

@@ -1,0 +1,10 @@
+# The build output and the AI assistants' files (`kelvin app agent sync`) stay out
+# of the Docker context: the build stage runs the Maven wrapper on everything else.
+target/
+AGENTS.md
+CLAUDE.md
+.skills/
+.claude/
+.cursor/
+.codex/
+.github/

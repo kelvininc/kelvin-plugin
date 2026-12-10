@@ -1,0 +1,29 @@
+# Dependencies of the {{ app_name | toml_escape }} Kelvin app. Managed with uv:
+#   uv lock          # resolve and pin everything into uv.lock (commit it)
+#   uv sync          # create .venv with runtime + dev dependencies
+#   uv run pytest    # run the tests
+# The Dockerfile installs exactly what uv.lock pins, so builds are reproducible.
+[project]
+name = "{{ app_name | toml_escape }}"
+version = "{{ app_version | toml_escape }}"
+description = "{{ app_description | toml_escape }}"
+requires-python = ">=3.10"
+dependencies = [
+    # Add "[ai]" (kelvin-python-sdk[ai]) only when the app uses windows, pre_fill or to_df().
+    "kelvin-python-sdk",
+]
+
+[dependency-groups]
+# Never installed into the image (uv sync --no-dev in the Dockerfile).
+dev = [
+    "kelvin-python-sdk[testing]",
+    "pytest",
+    "pytest-asyncio",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+asyncio_mode = "strict"

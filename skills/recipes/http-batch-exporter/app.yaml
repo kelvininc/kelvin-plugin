@@ -1,0 +1,27 @@
+spec_version: 5.0.0
+type: exporter
+
+name: http-batch-exporter
+title: HTTP Batch Exporter
+description: Buffers the values of the datastreams the operator maps and POSTs them in batches to an external HTTP endpoint.
+version: 0.1.0
+
+flags:
+  enable_runtime_update:
+    configuration: true  # read every flush cycle
+
+exporter_io:
+  - name: default
+    data_types: [number, string, boolean]
+
+ui_schemas:
+  configuration: ui_schemas/configuration.json
+  io_configuration:
+    default: ui_schemas/io_default.json
+
+defaults:
+  configuration:
+    endpoint_url: http://localhost:8080/ingest
+    flush_interval_seconds: 10
+    request_timeout_seconds: 10
+    max_buffer_records: 100000

@@ -1,0 +1,22 @@
+{
+  "name": "kelvin",
+  "description": "Kelvin's plugins for Claude Code.",
+  "owner": {
+    "name": "Kelvin",
+    "url": "https://kelvin.ai"
+  },
+  "plugins": [
+    {
+      "name": "kelvin-sdk",
+      "source": "./",
+      "description": "How to write Kelvin app code with the Kelvin Python, Java or C# (.NET) SDK: CI-tested recipes to copy and edit, one page per SDK feature, the test harness, and how to run, validate and deploy an app with the kelvin CLI.",
+      "category": "development",
+      "tags": [
+        "kelvin",
+        "smartapp",
+        "importer",
+        "exporter"
+      ]
+    }
+  ]
+}

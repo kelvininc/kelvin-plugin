@@ -1,0 +1,49 @@
+spec_version: 5.0.0
+type: app
+
+name: recommendation-control-change
+title: Speed Recommendation
+description: Recommends a lower setpoint, relative to the current one, when a measurement leaves its band, with the control change embedded.
+version: 0.1.0
+
+data_streams:
+  inputs:
+    - name: motor_speed
+      data_type: number
+    - name: speed_setpoint  # also under control_changes.outputs: the app reads the setpoint back and commands it
+      data_type: number
+
+control_changes:
+  outputs:
+    - name: speed_setpoint
+      data_type: number
+
+parameters:
+  - name: max_speed
+    data_type: number
+  - name: speed_reduction_percent
+    data_type: number
+  - name: speed_hysteresis
+    data_type: number
+  - name: action_cooldown_seconds
+    data_type: number
+  - name: closed_loop
+    data_type: boolean
+
+recommendations:
+  outputs:
+    - type: speed_reduction
+
+api_permissions:
+  - kelvin.permission.storage.read  # fetch_last_setpoint: the stored setpoint after a restart
+
+ui_schemas:
+  parameters: ui_schemas/parameters.json
+
+defaults:
+  parameters:
+    max_speed: 1800.0
+    speed_reduction_percent: 5.0
+    speed_hysteresis: 50.0
+    action_cooldown_seconds: 900.0
+    closed_loop: false

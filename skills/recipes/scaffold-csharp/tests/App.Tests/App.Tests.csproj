@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- xUnit v3 tests are an executable, run by Microsoft.Testing.Platform (global.json). -->
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <RootNamespace>Kelvin.App.Tests</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/App/App.csproj" />
+    <!-- The harness (an in-memory stream, virtual time): the same version as the SDK. -->
+    <PackageReference Include="Kelvin.Sdk.Testing" Version="$(KelvinSdkVersion)" />
+    <PackageReference Include="xunit.v3" Version="4.0.3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- ManifestBuilder.FromAppYaml("app.yaml") reads it from the test's output folder. -->
+    <None Include="../../app.yaml" Link="app.yaml" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

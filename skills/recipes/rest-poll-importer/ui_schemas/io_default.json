@@ -1,0 +1,23 @@
+{
+  "type": "object",
+  "title": "REST field mapping",
+  "properties": {
+    "path": {
+      "type": "string",
+      "title": "Endpoint path",
+      "description": "Path appended to the base URL, e.g. /devices/pump-1/status"
+    },
+    "field": {
+      "type": "string",
+      "title": "JSON field",
+      "description": "Dot path inside the JSON response, e.g. readings.temperature"
+    },
+    "primitive": {
+      "type": "string",
+      "title": "Data type",
+      "enum": ["number", "string", "boolean"],
+      "default": "number"
+    }
+  },
+  "required": ["path", "field", "primitive"]
+}

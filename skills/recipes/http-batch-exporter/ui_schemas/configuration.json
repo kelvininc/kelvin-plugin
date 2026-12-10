@@ -1,0 +1,16 @@
+{
+  "type": "object",
+  "properties": {
+    "endpoint_url": {"type": "string", "title": "Endpoint URL", "default": "http://localhost:8080/ingest"},
+    "flush_interval_seconds": {"type": "number", "title": "Flush interval (s)", "minimum": 1, "default": 10},
+    "request_timeout_seconds": {"type": "number", "title": "Request timeout (s)", "minimum": 1, "default": 10},
+    "max_buffer_records": {
+      "type": "integer",
+      "title": "Max buffered records",
+      "description": "While the endpoint is down, the oldest records beyond this are dropped",
+      "minimum": 1,
+      "default": 100000
+    }
+  },
+  "required": ["endpoint_url"]
+}

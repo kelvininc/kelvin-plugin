@@ -1,0 +1,31 @@
+spec_version: 5.0.0
+type: app
+
+name: threshold-alert
+title: Threshold Alert
+description: Flags an asset when a measurement crosses a per-asset limit and publishes the alert state.
+version: 0.1.0
+
+data_streams:
+  inputs:
+    - name: temperature
+      data_type: number
+  outputs:
+    - name: temperature_alert
+      data_type: boolean
+    - name: alert_message
+      data_type: string
+
+parameters:
+  - name: max_temperature
+    data_type: number
+  - name: temperature_hysteresis
+    data_type: number
+
+ui_schemas:
+  parameters: ui_schemas/parameters.json
+
+defaults:
+  parameters:
+    max_temperature: 80.0
+    temperature_hysteresis: 2.0

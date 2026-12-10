@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    The app. The Dockerfile publishes this project alone; Directory.Build.props
+    beside App.slnx holds what it shares with its tests (the target framework,
+    the SDK's version). `dotnet test` in the app folder builds both and runs
+    tests/App.Tests; `dotnet run` in this folder runs the app.
+
+    `kelvin app upload` tags the image with app.yaml's version: keep <Version>
+    below in step with it.
+  -->
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <!-- Fixed, whatever the app's name: the Dockerfile runs /app/App.dll. -->
+    <AssemblyName>App</AssemblyName>
+    <RootNamespace>Kelvin.App</RootNamespace>
+    <Version>{{ app_version | msbuild_escape }}</Version>
+    <Product>{{ title | msbuild_escape }}</Product>
+    <Description>{{ app_description | msbuild_escape }}</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Kelvin.Sdk" Version="$(KelvinSdkVersion)" />
+    <!-- The console logger is the app's choice; the SDK brings the logging abstractions only. -->
+    <PackageReference Include="Microsoft.Extensions.Logging.Console" Version="10.0.0" />
+  </ItemGroup>
+
+</Project>

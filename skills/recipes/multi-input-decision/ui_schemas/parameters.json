@@ -1,0 +1,9 @@
+{
+  "type": "object",
+  "required": ["min_flow_rate", "max_input_age_seconds", "action_cooldown_seconds"],
+  "properties": {
+    "min_flow_rate": {"type": "number", "title": "Min flow rate", "default": 5.0},
+    "max_input_age_seconds": {"type": "number", "title": "Max input age (s)", "minimum": 1, "default": 21600},
+    "action_cooldown_seconds": {"type": "number", "title": "Alert cooldown (s)", "minimum": 0, "default": 3600}
+  }
+}

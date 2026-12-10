@@ -1,0 +1,21 @@
+{
+  "type": "object",
+  "properties": {
+    "max_temperature": {
+      "type": "number",
+      "title": "Max Temperature",
+      "description": "Alert when temperature exceeds this value",
+      "default": 80.0
+    },
+    "temperature_hysteresis": {
+      "type": "number",
+      "title": "Hysteresis",
+      "description": "Clear the alert at or below Max Temperature minus this (0 = off)",
+      "default": 2.0,
+      "minimum": 0
+    }
+  },
+  "required": [
+    "max_temperature"
+  ]
+}

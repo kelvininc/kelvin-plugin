@@ -1,0 +1,12 @@
+# Build output, the tests and the AI assistants' files (`kelvin app agent sync`)
+# stay out of the Docker context: the image is built from src/ alone.
+**/bin/
+**/obj/
+tests/
+AGENTS.md
+CLAUDE.md
+.skills/
+.claude/
+.cursor/
+.codex/
+.github/

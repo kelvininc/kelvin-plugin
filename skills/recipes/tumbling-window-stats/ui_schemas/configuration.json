@@ -1,0 +1,12 @@
+{
+  "type": "object",
+  "properties": {
+    "window_seconds": {
+      "type": "integer",
+      "title": "Window Size (seconds)",
+      "minimum": 1,
+      "default": 60
+    }
+  },
+  "required": ["window_seconds"]
+}

@@ -1,0 +1,7 @@
+{
+  "type": "object",
+  "properties": {
+    "source_stream": {"type": "string", "title": "Datastream summarised", "default": "flow_rate"}
+  },
+  "required": ["source_stream"]
+}

@@ -1,0 +1,24 @@
+spec_version: 5.0.0
+type: app
+
+name: scheduled-report
+title: Daily Report
+description: Every day at a fixed time, reads the last 24 hours from the timeseries API and publishes a summary.
+version: 0.1.0
+
+data_streams:
+  outputs:
+    - name: daily_report
+      data_type: string
+    - name: daily_mean_flow
+      data_type: number
+
+api_permissions:
+  - kelvin.permission.storage.read
+
+ui_schemas:
+  configuration: ui_schemas/configuration.json
+
+defaults:
+  configuration:
+    source_stream: flow_rate

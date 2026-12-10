@@ -1,0 +1,16 @@
+# Docker app (type: docker): no assets and no datastreams; the workload is a container with ports,
+# volumes and environment from `system` (merged with defaults.system in app.yaml).
+name: node-red
+title: Node-RED
+cluster_name: edge-cluster-1
+node_name: edge-node-1
+system:
+  ports:
+    - name: http
+      type: host
+      host:
+        port: 1880
+  volumes:
+    - name: data
+      target: /data
+      type: persistent

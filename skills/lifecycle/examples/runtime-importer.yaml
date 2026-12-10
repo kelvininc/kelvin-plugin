@@ -1,0 +1,27 @@
+# Importer (type: importer, one importer_io profile named `default`). The operator's mapping is the
+# deployment: one entry per platform datastream the importer publishes, with the io_configuration form
+# filled in. way: output (input-cc+output when the profile has control: true and the stream is written).
+name: rest-poll-importer
+title: REST poll importer
+cluster_name: edge-cluster-1
+runtime:
+  configuration:
+    base_url: http://historian.local:8080
+    poll_interval_seconds: 30
+  resources:
+    - resource: krn:asset:pump-01
+      datastreams:
+        motor_temperature:
+          dynamic_io_type_name: default
+          way: output
+          storage: node-and-cloud
+          configuration:
+            path: /devices/pump-01
+            field: temperature
+        motor_speed:
+          dynamic_io_type_name: default
+          way: output  # input-cc+output only with control: true on the profile
+          storage: node-and-cloud
+          configuration:
+            path: /devices/pump-01
+            field: speed

@@ -1,0 +1,21 @@
+# Glossary
+
+- **SmartApp** (`type: app`): logic over platform data; reads streams of its assets, publishes the rest below.
+- **Importer**: brings external data in; the operator maps assets and streams to it at deployment.
+- **Exporter**: sends Kelvin data out; operator-mapped like an importer, publishes nothing back.
+- **Docker app**: any container that needs no platform data and no SDK runtime.
+- **Asset**: a piece of equipment the platform tracks; the app runs over the assets its workload is given.
+- **Asset type**: the class of an asset; defines the properties its assets carry.
+- **Data stream**: a named time series on an asset; an **input** the app reads, an **output** it writes.
+- **Parameter**: a per-asset value the operator sets in the UI (a limit, a cooldown).
+- **Property**: a fact the platform stores on an asset or its type (location, rated capacity); read only.
+- **Configuration**: one dictionary for the whole app, the same for every asset.
+- **Recommendation**: a decision proposed for one asset that an operator accepts or rejects.
+- **Control change**: a setpoint written to a data stream, tracked by the platform.
+- **Custom action**: a typed request (ticket, work order, device command) for an executor, answered by a report.
+- **Insight** (formerly data tag): an annotation of an asset over an interval, one per episode.
+- **Data quality metric**: a score of how trustworthy data is, per asset or per stream.
+- **Evidence**: supporting material on a recommendation: text, a chart, a data-explorer view, an image.
+- **KRN**: Kelvin Resource Name, the typed identifier of a platform resource.
+- **Runtime manifest**: what the app receives at connect: assets, parameters, properties, stream mapping, configuration.
+- **Workload**: one deployed app version running on a cluster with its runtime manifest.

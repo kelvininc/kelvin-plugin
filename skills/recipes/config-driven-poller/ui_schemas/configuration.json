@@ -1,0 +1,14 @@
+{
+  "type": "object",
+  "properties": {
+    "api_url": {
+      "type": "string",
+      "title": "API URL",
+      "description": "Asked once per asset and poll, with ?site=<asset name>",
+      "default": "http://localhost:8080/readings"
+    },
+    "poll_interval_seconds": {"type": "number", "title": "Poll interval (s)", "minimum": 1, "default": 300},
+    "request_timeout_seconds": {"type": "number", "title": "Request timeout (s)", "minimum": 1, "default": 10}
+  },
+  "required": ["api_url", "poll_interval_seconds"]
+}

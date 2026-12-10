@@ -1,0 +1,17 @@
+<Project>
+  <!--
+    What the app (src/App) and its tests (tests/App.Tests) share. A chiseled
+    image has no ICU, so the app runs with invariant globalization
+    (culture-neutral formatting, ordinal string comparison), the same in its
+    tests as in the container.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <!-- The Kelvin .NET SDK (Kelvin.Sdk on nuget.org); its test harness,
+         Kelvin.Sdk.Testing, has the same version. -->
+    <KelvinSdkVersion Condition="'$(KelvinSdkVersion)' == ''">0.1.0</KelvinSdkVersion>
+  </PropertyGroup>
+</Project>

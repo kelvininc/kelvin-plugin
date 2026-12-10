@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  The build of a Kelvin app written in Java, standalone on purpose: the
+  Dockerfile builds this folder alone (no parent, no reactor).
+
+    ./mvnw -B test                        # compile and run src/test
+    ./mvnw -B -q package -DskipTests      # target/app/app.jar + target/app/lib/
+    KELVIN_STREAM_PORT=49167 java -jar target/app/app.jar
+
+  `kelvin app upload` tags the image with app.yaml's version: keep <version>
+  below in step with it.
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <groupId>kelvin.apps</groupId>
+  <artifactId>{{ app_name | xml_escape }}</artifactId>
+  <version>{{ app_version | xml_escape }}</version>
+
+  <name>{{ title | xml_escape }}</name>
+  <description>{{ app_description | xml_escape }}</description>
+
+  <properties>
+    <maven.compiler.release>21</maven.compiler.release>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <!-- The Kelvin Java SDK (ai.kelvin:kelvin-sdk on Maven Central); its testing harness has the same version. -->
+    <kelvin-sdk.version>0.1.0</kelvin-sdk.version>
+    <slf4j.version>2.0.20</slf4j.version>
+    <junit.version>6.1.3</junit.version>
+    <maven-compiler-plugin.version>3.16.0</maven-compiler-plugin.version>
+    <maven-jar-plugin.version>3.5.1</maven-jar-plugin.version>
+    <maven-dependency-plugin.version>3.11.0</maven-dependency-plugin.version>
+    <maven-surefire-plugin.version>3.6.1</maven-surefire-plugin.version>
+  </properties>
+
+  <dependencies>
+    <dependency>
+      <groupId>ai.kelvin</groupId>
+      <artifactId>kelvin-sdk</artifactId>
+      <version>${kelvin-sdk.version}</version>
+    </dependency>
+    <!-- The logging binding is the app's choice; the SDK brings the API only. -->
+    <dependency>
+      <groupId>org.slf4j</groupId>
+      <artifactId>slf4j-simple</artifactId>
+      <version>${slf4j.version}</version>
+      <scope>runtime</scope>
+    </dependency>
+    <!-- The tests: the SDK's harness (an in-memory stream and a virtual clock)
+         and JUnit; test scope, so neither ships in the image. -->
+    <dependency>
+      <groupId>ai.kelvin</groupId>
+      <artifactId>kelvin-sdk-testing</artifactId>
+      <version>${kelvin-sdk.version}</version>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter</artifactId>
+      <version>${junit.version}</version>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <!-- Fixed, whatever the artifactId: the Dockerfile runs target/app/app.jar. -->
+    <finalName>app</finalName>
+    <plugins>
+      <plugin>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <version>${maven-compiler-plugin.version}</version>
+      </plugin>
+      <plugin>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <version>${maven-surefire-plugin.version}</version>
+      </plugin>
+      <!-- target/app/ is what the Dockerfile copies: the app's jar and, under
+           lib/, every runtime dependency (the SDK, Jackson, SLF4J). -->
+      <plugin>
+        <artifactId>maven-dependency-plugin</artifactId>
+        <version>${maven-dependency-plugin.version}</version>
+        <executions>
+          <execution>
+            <id>copy-runtime-dependencies</id>
+            <phase>prepare-package</phase>
+            <goals>
+              <goal>copy-dependencies</goal>
+            </goals>
+            <configuration>
+              <outputDirectory>${project.build.directory}/app/lib</outputDirectory>
+              <includeScope>runtime</includeScope>
+              <!-- File names as the jar's manifest Class-Path expects them (x-1.0-SNAPSHOT.jar,
+                   never the timestamped name a snapshot repository resolves). -->
+              <useBaseVersion>true</useBaseVersion>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+      <!-- The jar's manifest names the main class and lib/ as its class path,
+           so `java -jar target/app/app.jar` is the whole command. -->
+      <plugin>
+        <artifactId>maven-jar-plugin</artifactId>
+        <version>${maven-jar-plugin.version}</version>
+        <configuration>
+          <outputDirectory>${project.build.directory}/app</outputDirectory>
+          <archive>
+            <manifest>
+              <mainClass>kelvin.app.Main</mainClass>
+              <addClasspath>true</addClasspath>
+              <classpathPrefix>lib/</classpathPrefix>
+              <!-- Base versions in Class-Path, the names copy-dependencies writes above. -->
+              <useUniqueVersions>false</useUniqueVersions>
+            </manifest>
+          </archive>
+        </configuration>
+      </plugin>
+    </plugins>
+  </build>
+</project>

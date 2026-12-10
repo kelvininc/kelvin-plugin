@@ -1,0 +1,16 @@
+# Execute-only SmartApp (custom-actions page, "Execute only"): it runs the work_order actions another app
+# raises (way input-ca) and declares no data streams, so each asset entry is its resource alone.
+# runtime.configuration replaces defaults.configuration as a whole. custom_actions cannot change in an
+# update: undeploy and deploy again.
+name: work-order-executor
+title: Work order executor
+cluster_name: edge-cluster-1
+runtime:
+  configuration:
+    ticket_prefix: WO
+  resources:
+    - resource: krn:asset:pump-01
+    - resource: krn:asset:pump-02
+  custom_actions:
+    - type: work_order
+      way: input-ca

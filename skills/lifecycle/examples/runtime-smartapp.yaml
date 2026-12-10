@@ -1,0 +1,28 @@
+# SmartApp (type: app) on two pumps. Deploy: kelvin workload deploy -f app.yaml -r runtime.yaml
+# app_name and app_version come from app.yaml. pump-02's temperature stream has another name:
+# map_to points it at the app's input. Once one asset lists datastreams the platform maps nothing
+# by default, so pump-01 lists its streams too, under their own names.
+name: pump-overheat-guard
+title: Pump overheat guard
+cluster_name: edge-cluster-1
+runtime:
+  resources:
+    - resource: krn:asset:pump-01
+      parameters:
+        max_temperature: 85.0
+      datastreams:
+        temperature:
+          way: input
+        temperature_alert:
+          way: output
+          storage: node-and-cloud
+    - resource: krn:asset:pump-02
+      parameters:
+        max_temperature: 75.0
+      datastreams:
+        pump2_motor_temp:
+          map_to: temperature
+          way: input
+        temperature_alert:
+          way: output
+          storage: node-and-cloud

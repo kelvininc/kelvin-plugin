@@ -1,0 +1,25 @@
+spec_version: 5.0.0
+type: importer
+
+name: rest-poll-importer
+title: REST Poll Importer
+description: Polls a REST endpoint on an interval and publishes mapped JSON fields as asset datastreams.
+version: 0.1.0
+
+flags:
+  enable_runtime_update:
+    configuration: true
+
+importer_io:
+  - name: default  # data_types number/string/boolean and control: false are the SDK defaults
+
+ui_schemas:
+  configuration: ui_schemas/configuration.json
+  io_configuration:
+    default: ui_schemas/io_default.json
+
+defaults:
+  configuration:
+    base_url: http://localhost:8080
+    poll_interval_seconds: 30
+    request_timeout_seconds: 10

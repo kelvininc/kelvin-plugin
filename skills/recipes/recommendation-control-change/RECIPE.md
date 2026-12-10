@@ -1,0 +1,32 @@
+# recommendation-control-change
+
+**Shape:** stream → band check with hysteresis → `Recommendation` carrying an embedded `ControlChange`
+(+ Markdown evidence), at most one per excursion and never two within the per-asset cooldown. The
+setpoint the app commands is also read back (`speed_setpoint` under `data_streams.inputs` as well as
+`control_changes.outputs`), so the recommended value is relative to the current setpoint ("reduce by
+5%"); until a setpoint is known the app asks the platform once for the stored one (`fetch_last_setpoint`,
+`api_permissions: [kelvin.permission.storage.read]`, so a restart or a setpoint only published on change
+still has a value to start from), then logs and recommends nothing. `auto_accepted` follows the
+app's own per-asset `closed_loop` parameter (no platform parameter exists; the platform is expected to
+own this decision later). Drop it when the request is silent on loop mode: `auto_accepted=False`.
+
+**Use when the user says:** "recommend/suggest a new setpoint", "propose reducing the speed by X%",
+"adjust the choke when...", "let the operator approve", "closed loop". Anything that changes a
+setpoint on the equipment goes through this shape (embedded, never standalone, unless asked).
+
+**Rename map:** `motor_speed` (measured input), `speed_setpoint` (the setpoint: control change output
+and read-back input, must exist on the asset), `max_speed` / `speed_reduction_percent` /
+`speed_hysteresis` (parameters; `action_cooldown_seconds` and `closed_loop` keep their names),
+`speed_reduction` (recommendation type, declared in `recommendations.outputs`), `check_speed` /
+`track_setpoint` (handlers), `motor-01` (test asset).
+
+**Knobs:** for an absolute target ("set the speed to 1500 rpm") replace the computation with a
+`target_speed` parameter and drop `track_setpoint` and the read-back input; add
+`actions=[CustomAction(...)]` for tickets/emails (declare in `custom_actions.outputs`); add a
+`DataExplorer` evidence for a chart; change `expiration_delta` for how long the setpoint stays valid
+after acceptance. `EXPIRATION` is both the recommendation's `expiration_date` and the re-raise period:
+while the value stays out of band, a new recommendation goes out once the previous one expired. Back in
+band means at or below `max_speed - speed_hysteresis`; a new excursion recommends once
+`action_cooldown_seconds` have passed since the last recommendation. For a low limit, flip both
+comparisons and raise the setpoint instead. `_limits` shows parameters passed to a helper
+(`Mapping[str, ParameterType]`).

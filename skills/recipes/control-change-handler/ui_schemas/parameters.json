@@ -1,0 +1,8 @@
+{
+  "type": "object",
+  "properties": {
+    "min_setpoint": {"type": "number", "title": "Min Setpoint", "default": 0.0},
+    "max_setpoint": {"type": "number", "title": "Max Setpoint", "default": 100.0}
+  },
+  "required": ["min_setpoint", "max_setpoint"]
+}

@@ -1,0 +1,43 @@
+{
+  "type": "object",
+  "properties": {
+    "max_speed": {
+      "type": "number",
+      "title": "Max Speed (rpm)",
+      "default": 1800.0
+    },
+    "speed_reduction_percent": {
+      "type": "number",
+      "title": "Setpoint reduction (%)",
+      "description": "The recommended setpoint is the current one minus this percentage",
+      "default": 5.0,
+      "minimum": 0,
+      "maximum": 100
+    },
+    "speed_hysteresis": {
+      "type": "number",
+      "title": "Hysteresis (rpm)",
+      "description": "Back in band at or below Max Speed minus this",
+      "default": 50.0,
+      "minimum": 0
+    },
+    "action_cooldown_seconds": {
+      "type": "number",
+      "title": "Cooldown (s)",
+      "description": "Minimum time between two recommendations for this asset",
+      "default": 900.0,
+      "minimum": 0
+    },
+    "closed_loop": {
+      "type": "boolean",
+      "title": "Closed Loop",
+      "description": "Auto-accept recommendations that carry a control change",
+      "default": false
+    }
+  },
+  "required": [
+    "max_speed",
+    "speed_reduction_percent",
+    "closed_loop"
+  ]
+}

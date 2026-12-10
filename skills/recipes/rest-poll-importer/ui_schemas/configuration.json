@@ -1,0 +1,9 @@
+{
+  "type": "object",
+  "properties": {
+    "base_url": {"type": "string", "title": "Base URL", "default": "http://localhost:8080"},
+    "poll_interval_seconds": {"type": "integer", "title": "Poll interval (s)", "minimum": 1, "default": 30},
+    "request_timeout_seconds": {"type": "integer", "title": "Request timeout (s)", "minimum": 1, "default": 10}
+  },
+  "required": ["base_url", "poll_interval_seconds"]
+}

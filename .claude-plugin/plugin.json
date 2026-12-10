@@ -1,0 +1,21 @@
+{
+  "name": "kelvin-sdk",
+  "displayName": "Kelvin SDK",
+  "version": "0.1.0",
+  "description": "How to write Kelvin app code with the Kelvin Python, Java or C# (.NET) SDK: CI-tested recipes to copy and edit, one page per SDK feature, the test harness, and how to run, validate and deploy an app with the kelvin CLI.",
+  "author": {
+    "name": "Kelvin",
+    "url": "https://kelvin.ai"
+  },
+  "repository": "https://github.com/kelvininc/kelvin-plugin",
+  "license": "LicenseRef-Kelvin-Developer-SDK",
+  "keywords": [
+    "kelvin",
+    "smartapp",
+    "industrial",
+    "iot",
+    "importer",
+    "exporter",
+    "sdk"
+  ]
+}

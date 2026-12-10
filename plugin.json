@@ -1,0 +1,43 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "kelvin-sdk",
+  "version": "0.1.0",
+  "description": "How to write Kelvin app code with the Kelvin Python, Java or C# (.NET) SDK: CI-tested recipes to copy and edit, one page per SDK feature, the test harness, and how to run, validate and deploy an app with the kelvin CLI.",
+  "author": {
+    "name": "Kelvin",
+    "url": "https://kelvin.ai"
+  },
+  "homepage": "https://github.com/kelvininc/kelvin-plugin",
+  "repository": "https://github.com/kelvininc/kelvin-plugin",
+  "license": "LicenseRef-Kelvin-Developer-SDK",
+  "keywords": [
+    "kelvin",
+    "smartapp",
+    "industrial",
+    "iot",
+    "importer",
+    "exporter",
+    "sdk"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Kelvin SDK",
+        "shortDescription": "Build and test Kelvin apps",
+        "longDescription": "Builds SmartApps (Python, Java or C#), importers and exporters (Python) for the Kelvin platform from CI-tested recipes laid down and renamed in one call, with one page per SDK feature (declaration, UI schema, code, test, rules), the test harnesses (kelvin.testing, kelvin-sdk-testing, Kelvin.Sdk.Testing), the local simulator run, upload and deploy with the kelvin CLI, and kelvin app validate as the check after every change, in Python, Java or C#.",
+        "developerName": "Kelvin",
+        "category": "Developer Tools",
+        "capabilities": [
+          "Read",
+          "Write"
+        ],
+        "websiteURL": "https://github.com/kelvininc/kelvin-plugin",
+        "defaultPrompt": [
+          "Build a Kelvin app that flags a pump when its motor temperature goes above a per-pump limit.",
+          "Add a second alarm to this Kelvin app and test it.",
+          "Run this Kelvin app locally against the simulator."
+        ]
+      }
+    }
+  }
+}
