@@ -1,6 +1,6 @@
 ---
 name: features
-description: "Use when implementing, reviewing, debugging or extending a Kelvin app (SmartApp `type: app`, importer, exporter or docker app), or changing one that already exists, with the Kelvin Python, Java or C# (.NET) SDK and a recipe does not already cover the feature; supersedes the kelvin-sdk-app and kelvin-sdk skills an app may carry in its own .claude/skills or .skills (older copies). One page per feature (declaration, UI schema, code, test, rules): app IO, importer and exporter IO, docker apps, parameters, configuration, asset properties, timers/schedules/tasks, windows, the publish guard (multi-input decisions), recommendations, control changes, custom actions, evidences, insights (formerly data tags), data quality, API permissions, a sustained condition (above a limit for N minutes), the whole app.yaml section by section, health/HA, KRN, the test harness (unit tests, CSV/synthetic inputs), and the runtime behaviour to check when debugging (lifecycle, reconnect, serialization, symptom to cause)."
+description: "Use when implementing, reviewing, debugging or extending a Kelvin app (SmartApp `type: app`, importer, exporter or docker app), or changing one that already exists, with the Kelvin Python, Java or C# (.NET) SDK and a recipe does not already cover the feature; supersedes the kelvin-sdk-app and kelvin-sdk skills an app may carry in its own .claude/skills or .skills (older copies). One page per feature (declaration, UI schema, code, test, rules): app IO, process apps (connected assets), importer and exporter IO, docker apps, parameters, configuration, asset properties, timers/schedules/tasks, windows, the publish guard (multi-input decisions), recommendations, control changes, custom actions, evidences, insights (formerly data tags), data quality, API permissions, a sustained condition (above a limit for N minutes), the whole app.yaml, health/HA, KRN, the test harness (unit tests, CSV/synthetic inputs), and the runtime behaviour to check when debugging (lifecycle, reconnect, serialization, symptom to cause)."
 ---
 
 # Kelvin SDK app features
@@ -29,7 +29,7 @@ Python in `tests/test_main.py` (a pip app runs them with `uv run --no-project --
 **The `kelvin` CLI** is 9.9.0b1 or newer: where `kelvin` is missing or answers `No such command` or `No such option`,
 install it with `uv tool install "kelvin-sdk>=9.9.0b1"` (it upgrades an older one) and run the command again.
 
-SmartApps (`type: app`), importers and exporters share one app runtime; a docker app uses none of it.
+SmartApps (`type: app`), process apps, importers and exporters share one app runtime; a docker app uses none of it.
 Pick the type first ([app types](#app-types)): the **Types** column says which types accept a feature (`kelvin app
 validate` rejects the section elsewhere). Open **one page per feature the app needs** and copy from it; the
 harness is [testing.md](testing.md), the API client (Python) [api-permissions.md](api-permissions.md).
@@ -53,6 +53,7 @@ lacks.
 | the whole `app.yaml` section by section, the project files | [app-yaml.md](app-yaml.md) | all | app (other types: their page) | yes | yes |
 | **One page per app type** | | | | | |
 | consume a data stream, publish a value or flag per asset | [app-io.md](app-io.md) | `data_streams` | app | yes | yes |
+| logic over several assets and how they are connected: a process app on a Process (nodes, relationships, upstream and downstream assets) | [process.md](process.md) | `process`, `defaults.nodes` | process | — | — |
 | bring external data in: an importer (OPC-UA, Modbus, MQTT, REST) | [importer-io.md](importer-io.md) | `importer_io`, `ui_schemas.io_configuration` | importer | — | — |
 | send platform data out (lake, historian, HTTP) | [exporter-io.md](exporter-io.md) | `exporter_io`, `ui_schemas.io_configuration` | exporter | — | — |
 | run a container that needs no platform data | [docker-apps.md](docker-apps.md) | `defaults.system`, `ui_schemas.configuration` | docker | no SDK | no SDK |
@@ -71,10 +72,10 @@ lacks.
 | apply a setpoint, or receive commands for a stream the app owns | [control-changes.md](control-changes.md) | `control_changes` | app (importers: `importer_io` `control: true`) | yes | yes |
 | a work order, ticket, email or device command (raise, track, execute) | [custom-actions.md](custom-actions.md) | `custom_actions`, `ui_schemas.custom_actions` | app, importer, exporter | yes | yes |
 | mark an episode on an asset (an insight, the `data_tags` section) | [insights.md](insights.md) | `data_tags` | app | yes | yes |
-| score how trustworthy the data is, per sample and per asset | [data-quality.md](data-quality.md) | `data_quality` | app, importer, exporter | — | — |
+| score how trustworthy the data is, per sample and per asset | [data-quality.md](data-quality.md) | `data_quality` | app, importer, exporter | yes | yes |
 | **Platform access and operations** | | | | | |
 | history or platform records through `app.api` (a 7-day baseline) | [api-permissions.md](api-permissions.md) | `api_permissions` | all | — | — |
-| keep state across restarts and redeploys, or share it with other workloads (a last reading, a cursor, a counter) | [store.md](store.md); Java and C#, across restarts: a file on a `persistent` volume, [app-yaml.md](app-yaml.md) | none | all | — | — |
+| keep state across restarts and redeploys, or share it with other workloads (a last reading, a cursor, a counter) | [store.md](store.md) | none | all | yes | yes |
 | restart on hang, readiness, replicas or failover (opt-in) | [health-ha.md](health-ha.md) | `defaults.system` | all (`kelvin.health` / `kelvin.ha` code: not docker) | yes | yes |
 
 ### App types
@@ -82,11 +83,12 @@ lacks.
 | Type | Use for | Declares IO with | Accepts besides the header, `flags`, `ui_schemas`, `defaults`, `api_permissions` |
 | --- | --- | --- | --- |
 | `app` | logic over platform data: alerts, KPIs, recommendations, control | `data_streams`, `control_changes` | `parameters`, `recommendations`, `data_tags`, `custom_actions`, `data_quality` |
+| `process` | logic over the connected assets of one Process | `data_streams`, `control_changes` at the root (the Process) and in each `process.nodes[]` (its assets) | `process`, and at the root or in a node `parameters`, `recommendations`, `data_tags`, `custom_actions`, `data_quality` |
 | `importer` | bring external data in | one `importer_io` profile, mapped by the operator | `custom_actions`, `data_quality` |
 | `exporter` | send platform data out | one `exporter_io` profile, mapped by the operator | `custom_actions`, `data_quality` |
 | `docker` | a container that needs no platform data | none | nothing else |
 
-Only `app` has per-asset `parameters`; the other types use `defaults.configuration`.
+Only `app` and `process` have per-asset `parameters`; the other types use `defaults.configuration`. The pages typed `app` describe a section as a SmartApp declares it; a process app declares the same section in a node (or at the root, for the Process itself) and reads it the same way: [process.md](process.md).
 
 ## Rules every page relies on
 
@@ -142,4 +144,4 @@ Only `app` has per-asset `parameters`; the other types use `defaults.configurati
 
 ### KRN
 
-Resources are typed KRNs, compared by value and usable as map keys: `krn:asset:<asset>`, `krn:ad:<asset>/<stream>` (a stream of an asset), `krn:ap:<asset>/<parameter>`, `krn:dqasset:<metric>:<asset>`, `krn:dqad:<metric>:<asset>/<stream>`. Python: the `kelvin.krn` classes `KRNAsset(asset)`, `KRNAssetDataStream(asset, data_stream)`, `KRNAssetParameter(asset, parameter)`, `KRNAssetDataQuality(asset, data_quality)`, `KRNAssetDataStreamDataQuality(asset, data_stream, data_quality)`; `str(krn)` serializes, `KRN.from_string(s)` parses into the subclass. Java: the `ai.kelvin.sdk.krn.Krn` factories `Krn.asset(asset)`, `Krn.assetDatastream(asset, datastream)`, `Krn.assetParameter(asset, parameter)`, `Krn.assetDataQuality(asset, metric)`, `Krn.assetDatastreamDataQuality(asset, datastream, metric)` check the names and give records (`Krn.AssetDatastream` has `asset()` and `datastream()`); `krn.value()` serializes, `Krn.parse(s)` parses into the record. C#: the `Kelvin.Sdk` records `new AssetKrn(asset)`, `new AssetDatastreamKrn(asset, datastream)` (`Asset`, `Datastream`, `WithDatastream(name)`), `new AssetParameterKrn(asset, parameter)`, `new AssetDataQualityKrn(asset, dataQuality)`, `new AssetDatastreamDataQualityKrn(asset, datastream, dataQuality)` check the names; `krn.ToString()` serializes, `Krn.Parse(s)` parses into the record (`AssetDatastreamKrn.Parse(s)` into that kind, `FormatException` otherwise). Every other Python kind (apps, workloads, recommendations, users), validation and comparison: [references/krn.md](references/krn.md).
+Resources are typed KRNs, compared by value and usable as map keys: `krn:asset:<asset>`, `krn:ad:<asset>/<stream>` (a stream of an asset), `krn:ap:<asset>/<parameter>`, `krn:dqasset:<metric>:<asset>`, `krn:dqad:<metric>:<asset>/<stream>`; in a process app also `krn:process:<process>` and `krn:pd:<process>/<stream>` (a stream of the Process; Python `KRNProcess(process)`, `KRNProcessDataStream(process, data_stream)`), `krn:dqprocess:<metric>:<process>` and `krn:dqpd:<metric>:<process>/<stream>` (`KRNProcessDataQuality(process, data_quality)`, `KRNProcessDataStreamDataQuality(process, data_stream, data_quality)`). Python: the `kelvin.krn` classes `KRNAsset(asset)`, `KRNAssetDataStream(asset, data_stream)`, `KRNAssetParameter(asset, parameter)`, `KRNAssetDataQuality(asset, data_quality)`, `KRNAssetDataStreamDataQuality(asset, data_stream, data_quality)`; `str(krn)` serializes, `KRN.from_string(s)` parses into the subclass. Java: the `ai.kelvin.sdk.krn.Krn` factories `Krn.asset(asset)`, `Krn.assetDatastream(asset, datastream)`, `Krn.assetParameter(asset, parameter)`, `Krn.assetDataQuality(asset, metric)`, `Krn.assetDatastreamDataQuality(asset, datastream, metric)` check the names and give records (`Krn.AssetDatastream` has `asset()` and `datastream()`); `krn.value()` serializes, `Krn.parse(s)` parses into the record. C#: the `Kelvin.Sdk` records `new AssetKrn(asset)`, `new AssetDatastreamKrn(asset, datastream)` (`Asset`, `Datastream`, `WithDatastream(name)`), `new AssetParameterKrn(asset, parameter)`, `new AssetDataQualityKrn(asset, dataQuality)`, `new AssetDatastreamDataQualityKrn(asset, datastream, dataQuality)` check the names; `krn.ToString()` serializes, `Krn.Parse(s)` parses into the record (`AssetDatastreamKrn.Parse(s)` into that kind, `FormatException` otherwise). Every other Python kind (apps, workloads, recommendations, users), validation and comparison: [references/krn.md](references/krn.md).

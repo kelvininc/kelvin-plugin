@@ -1,6 +1,6 @@
 ---
 name: recipes
-description: "Use when building, creating, scaffolding or changing a Kelvin app (SmartApp, importer or exporter) with the Kelvin Python, Java or C# (.NET) SDK: app.yaml, ui_schemas, main.py, tests/test_main.py. Start here, also to add an alarm, a handler, an output or tests to an app that already exists in the current directory (any layout); it supersedes the kelvin-sdk-app, kelvin-sdk-testing and kelvin-sdk skills an app may carry in its own .claude/skills or .skills (older copies). Complete, CI-tested apps to lay down and edit instead of writing from the docs: threshold alert, sustained-condition alert (above a limit for N minutes), rolling average, tumbling window, recommendation with control change, scheduled report, hourly comparison with a 7-day baseline from the API, control change handler, REST importer, API poller configured at runtime (interval, URL), HTTP batch exporter, multi-input decision with the publish guard, data quality score, work order (custom action) with its report, insight (data tag) per episode."
+description: "Use when building, creating, scaffolding or changing a Kelvin app (SmartApp, importer or exporter) with the Kelvin Python, Java or C# (.NET) SDK: app.yaml, ui_schemas, main.py, tests/test_main.py. Start here, also to add an alarm, a handler, an output or tests to an app that already exists in the current directory (any layout); it supersedes the kelvin-sdk-app, kelvin-sdk-testing and kelvin-sdk skills an app may carry in its own .claude/skills or .skills. Apps to lay down and edit instead of writing from the docs: threshold alert, sustained-condition alert (above a limit for N minutes), rolling average, tumbling window, recommendation with control change, scheduled report, hourly comparison with a 7-day baseline from the API, control change handler, REST importer, API poller configured at runtime (interval, URL), HTTP batch exporter, multi-input decision with the publish guard, data quality score, work order (custom action) with its report, insight (data tag) per episode, process app (connected assets)."
 ---
 
 # Kelvin recipes: lay down, rename, edit
@@ -20,7 +20,7 @@ tool output (`--print` alone lays nothing down); read both before writing:
 python3 "<skill dir>/scripts/lay_down.py" --print existing-apps <feature page>
 ```
 
-Pages: app-io, parameters, configuration, asset-properties, timers-schedules-tasks, windows, publish-guard, recommendations, evidences, control-changes, custom-actions, insights, data-quality, api-permissions, sustained-condition, importer-io, exporter-io, health-ha, store, testing, runtime-behaviour, app-yaml. A page's
+Pages: app-io, parameters, configuration, asset-properties, timers-schedules-tasks, windows, publish-guard, recommendations, evidences, control-changes, custom-actions, insights, data-quality, api-permissions, sustained-condition, process, importer-io, exporter-io, health-ha, store, testing, runtime-behaviour, app-yaml. A page's
 code, test and SDK rules are in `../features/python/<page>.md`, `../features/java/<page>.md` and
 `../features/csharp/<page>.md`; `--print` and `--page` print the page with the file of the app's language (Java when
 the current directory holds a `pom.xml`, C# when it holds a `*.slnx`, or with `--lang java` or `--lang csharp`). An app's own skills and instructions (`.skills/`, `.claude/skills/`,
@@ -56,10 +56,11 @@ differently (names the user gives are identifiers, used verbatim); in Java a han
 | compare each hour with the same hour on past days (baseline from history), flag a drop | `api-permissions` | Python | `production_rate`, `production_drop_alert`, `production_drop_message`, `min_baseline_fraction`, `compare_with_baseline`, `well-01` | a feature page: its blocks are the app |
 | receive setpoints or commands from the platform and apply them | `control-change-handler` | Python, Java, C# | `valve_setpoint`, `valve_position`, `min_setpoint`, `max_setpoint`, `valve-01` | |
 | poll an external API for each asset on an interval and URL set in the app configuration (an admin changes them at runtime) | `config-driven-poller` | Python | `api_url`, `poll_interval_seconds`, `request_timeout_seconds`, `ambient_temperature`, `poll_loop`, `site-01` | |
+| act on several assets according to how they are connected (what feeds what; a Process, upstream and downstream assets) | `process` | Python | `level`, `feed_level`, `transfer_ready`, `minimum_level`, `source_tank`, `pump`, `feeds`, `track_level` | a feature page: its blocks are the app, `type: process` |
 | bring external data (REST, HTTP) into Kelvin | `rest-poll-importer` | Python | none: the operator maps the streams at deploy | |
 | send Kelvin data out (HTTP API, lake, historian) | `http-batch-exporter` | Python | none: the operator maps the streams at deploy | |
 | decide over 2+ measurements, one decision per asset | `multi-input-decision` | Python | `pump_running`, `flow_rate`, `dry_run_alert`, `min_flow_rate`, `cache_input`, `evaluate`, `pump-01` | |
-| publish data quality scores, or consume the platform's quality metrics | `data-quality` | Python | `temperature`, `temperature_confidence`, `asset_confidence`, `max_temperature`, `score_temperature`, `watch_stale_flags`, `pump-001` | a feature page: its blocks are the app |
+| publish data quality scores, or consume the platform's quality metrics | `data-quality` | Python, Java, C# | `temperature`, `temperature_confidence`, `asset_confidence`, `max_temperature`, `score_temperature`, `watch_stale_flags`, `pump-001` | a feature page: its blocks are the app |
 | create a work order or ticket and record how it ended; execute actions sent to the app | `custom-actions` | Python, Java, C# | `vibration`, `work_order_status`, `max_vibration`, `work_order`, `restart_pump`, `check_vibration`, `on_work_order_report`, `execute_action`, `pump-01` | a feature page: its blocks are the app. "Stays above X for N minutes, then a work order": start from `sustained-condition` and lift `_work_order`, `_pending`, `_publish_status` and `on_work_order_report` from this page, raised where `check_hold` publishes `True`; the flag outputs (`temperature_alert`, `alert_message`) go away unless the request wants a flag as well, and the `restart_pump` side goes away when nothing is sent to the app |
 | mark an episode (insight, data tag) from its start to its end; skip it during maintenance | `insights` | Python, Java, C# | `temperature`, `overheat`, `maintenance`, `max_temperature`, `temperature_hysteresis`, `detect_overheat`, `pump-001` | a feature page: its blocks are the app |
 
@@ -134,10 +135,8 @@ page its `class Main` and `class MainTest` blocks as those two files.
 3. **Tests**: the checklist of step 3 above, in `MainTest`.
 4. **Check**: `./mvnw -B -q test && kelvin app validate --app-dir . --offline --json`. Done means the tests pass
    and validate reports no errors.
-5. **Reply** as step 5 above. A feature with no Java file (windows, API reads, data quality, importers,
-   exporters, the key-value store): say the Java SDK lacks it and offer the Python recipe that covers it. State
-   that only has to outlive restarts (a counter, a last value) is a file on a `persistent` volume
-   ([../features/app-yaml.md](../features/app-yaml.md)).
+5. **Reply** as step 5 above. A feature with no Java file (windows, API reads, importers, exporters): say the
+   Java SDK lacks it and offer the Python recipe that covers it.
 
 ## C# apps
 
@@ -163,8 +162,7 @@ recipe's app in C#) bring `src/App/App.cs` and `tests/App.Tests/AppTests.cs`, a 
 4. **Check**: `dotnet test && kelvin app validate --app-dir . --offline --json`. Done means the tests pass and
    validate reports no errors.
 5. **Reply** as step 5 above. A feature with no C# file: say the C# SDK lacks it and offer the Python recipe that
-   covers it. State that only has to outlive restarts (a counter, a last value) is a file on a `persistent` volume
-   ([../features/app-yaml.md](../features/app-yaml.md)).
+   covers it.
 
 ## When the recipe lacks a feature
 

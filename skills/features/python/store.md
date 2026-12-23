@@ -241,8 +241,11 @@ async def test_without_the_store_the_app_still_runs(monkeypatch: pytest.MonkeyPa
   (`WatchOp.PUT`, `DELETE`, `EXPIRED`; one `READY`, empty `key`, after the current values with
   `include_current=True`). It never returns: it raises `StoreUnavailableError` when the stream ends or is silent
   for 60 s, so loop in an `@app.task` (catch it inside the loop: an escaping error ends the task for good), sleep
-  on `app.clock`, watch again with `include_current=True` and skip revisions already applied. A `break` leaves
-  the stream open: stop with `await events.aclose()` or `contextlib.aclosing`.
+  on `app.clock`, watch again with `include_current=True` and skip an event whose `revision` is not newer than
+  the last one applied to its key (per key: the replay does not come in revision order). A key deleted or
+  expired meanwhile sends nothing: note every key the replay sends, skipped or not, and at `READY` drop from a
+  copy of the keys the ones not among them. A `break` leaves the stream open: stop with `await events.aclose()`
+  or `contextlib.aclosing`.
 - **Tests.** `transport=httpx.MockTransport(handler)` (httpx comes with the SDK) puts a client on an in-memory
   API: set the address variables (the fixture above) before building it, put it in `main.store` with
   `monkeypatch.setattr` and read `main.store`, never `from main import store`; two harness sessions on one fake

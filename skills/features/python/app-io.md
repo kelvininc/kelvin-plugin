@@ -90,7 +90,7 @@ Callbacks: `@app.on_x` or `app.on_x = fn`, one function per slot (a later regist
 | `on_asset_change` | `new: AssetInfo \| None, old: AssetInfo \| None` | every asset of each later runtime manifest, never the first | [asset-properties.md](../asset-properties.md) |
 | `on_app_configuration` | `dict` | the configuration changed, never the first | [configuration.md](../configuration.md) |
 
-Filters for `app.stream_filter(...)` (`from kelvin.application import filters`): `input_equals(name or [names])`, `asset_equals(...)`, `resource_equals(krn or [krns])`, `is_asset_data_message`, `is_data_message`, `is_control_status_message`, `is_custom_action`, `is_custom_action_report`, `is_insight` (`is_data_tag` deprecated), `is_data_quality_message`. No combinator: `lambda m: filters.asset_equals("pump-001")(m) and filters.input_equals("temperature")(m)`.
+Filters for `app.stream_filter(...)` (`from kelvin.application import filters`): `input_equals(name or [names])`, `asset_equals(...)`, `resource_equals(krn or [krns])`, `is_asset_data_message`, `is_data_message`, `is_control_status_message`, `is_custom_action`, `is_custom_action_report`, `is_insight` (`is_data_tag` deprecated), `is_data_quality_message` (one kind: `is_asset_data_quality_message`, `is_asset_data_stream_quality_message`). No combinator: `lambda m: filters.asset_equals("pump-001")(m) and filters.input_equals("temperature")(m)`.
 
 ## Configuration and parameters
 - A limit the operator tunes per asset is a parameter read per message with `.parameters.get(name, default)` ([parameters.md](../parameters.md)); `MAX_TEMPERATURE` above is the constant to replace.

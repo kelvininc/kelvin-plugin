@@ -4,7 +4,7 @@
 
 **Opt-in only.** Load this file only when the request asks for HA, replicas or leader election; never offer it and never wire `kelvin.ha` into an app that did not ask for it. The declaration, code and test are on the feature page [health-ha.md](../health-ha.md); this file is the API detail.
 
-Use it to run N replicas of the same app at the edge with exactly one acting at a time: a background check-in loop elects against the cluster-local Leader API, and the app gates its work on `leader.is_leader`. Followers run the full app, tick idle, and take over within one lease duration when the leader goes away.
+Use it to run N replicas of the same app at the edge with exactly one acting at a time: a background check-in loop elects against the cluster-local Leader API, and the app gates its work on `leader.is_leader`. Followers run the full app, tick idle, and take over at their first check-in after the leader's lease runs out.
 
 Works for SmartApps (`type: app`) and importers (`type: importer`). Part of the base `kelvin-python-sdk` — no extra required.
 
@@ -67,8 +67,8 @@ async def main() -> None:
     try:
         await app.run_forever()
     finally:
-        # A cleanly stopped replica demotes immediately instead of squatting
-        # on its lease, so another replica takes over without waiting it out.
+        # A cleanly stopped replica stops acting at once (on_demoted runs);
+        # the Leader API has no release, so the lease runs out on its own.
         await leader.stop()
 
 
@@ -116,7 +116,7 @@ while True:
 
 - Gate each unit of work on `is_leader`; do not block startup on `wait_until_leader()`. A replica blocked in startup is not a warm standby — takeover should be instant.
 - `is_leader` is not a mutex and not a fence. Never rely on it alone for correctness-critical writes; add downstream fencing (idempotent writes, versioning).
-- Always call `stop()` on shutdown (the `finally` in the pattern above) — a killed-without-stop replica squats on its lease and delays takeover by up to one lease duration.
+- Always call `stop()` on shutdown (the `finally` in the pattern above), so `on_demoted` runs. The Leader API has no release: stopped or killed, the replica's lease runs out on its own and another replica takes over at its first check-in after that.
 - Do not cache `is_leader` across awaits/iterations — check it per unit of work; it can drop at any lease boundary.
 - An app that logs `Leader election disabled: settings could not be loaded` is running without the platform-injected `KELVIN_*` env vars — expected locally and in tests without the conftest below, wrong on the platform.
 

@@ -85,7 +85,7 @@ SAMPLE_TIME = datetime(2026, 10, 1, 8, tzinfo=timezone.utc)
 
 
 def _manifest(limit: float = 80.0) -> ManifestBuilder:
-    # Inputs/outputs come straight from app.yaml; ManifestBuilder needs no data-quality entries.
+    # Inputs, outputs and data quality metrics come straight from app.yaml.
     return ManifestBuilder.from_app_yaml(APP_YAML).add_asset("pump-001", parameters={"max_temperature": limit})
 
 
@@ -169,4 +169,4 @@ class TestWatchStaleFlags:
 - Importers and exporters: `ImporterConfig` and `ExporterConfig` carry the same `data_quality` model; an importer publishes a quality `Number` with `app.publish` from its own loop and reads quality inputs from `app.stream_filter(filters.is_data_quality_message)` as above ([importer-io.md](../importer-io.md)). No platform metric needed: drop `watch_stale_flags` with `data_quality.inputs`.
 - Publish with `Number(resource=KRNAssetDataQuality(asset, name), payload=...)` or `KRNAssetDataStreamDataQuality(asset, stream, name)`; wire form `krn:dqasset:<name>:<asset>` and `krn:dqad:<name>:<asset>/<stream>`. `AssetDataQualityMessage` / `AssetDataStreamDataQualityMessage` are typing classes the filters narrow to; calling them does not build a message.
 - Consume with `@app.task` + `app.stream_filter(filters.is_data_quality_message)`, narrowing with `filters.is_asset_data_quality_message` / `is_asset_data_stream_quality_message`; `msg.resource.data_quality` is the metric name. `@app.stream(inputs=[...])` never sees quality messages. Catch per message inside the task.
-- In tests, filter outputs by `isinstance(o.resource, KRNAssetDataQuality | KRNAssetDataStreamDataQuality)`; `ManifestBuilder` has no data-quality entries and needs none.
+- In tests, filter outputs by `isinstance(o.resource, KRNAssetDataQuality | KRNAssetDataStreamDataQuality)`. `ManifestBuilder.from_app_yaml` declares the `data_quality` block on every asset; without an `app.yaml`, `.add_data_quality_output(name, data_streams=[...])` and `.add_data_quality_input(...)` (no `data_streams` for an asset-level metric). A metric the manifest does not let the app write (another name, the other level, a datastream it does not name, a `kelvin_` name) is an `UndeclaredOutputWarning` once per KRN, like an undeclared output ([testing.md](testing.md)).

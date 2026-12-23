@@ -24,12 +24,12 @@ async def on_control_change(msg: AssetDataMessage) -> None:
     low, high = float(params.get("min_setpoint", 0.0)), float(params.get("max_setpoint", 100.0))
     if not low <= value <= high:
         reason = f"{value} outside [{low}, {high}]"
-        logger.warning("control change rejected", resource=str(msg.resource), reason=reason)
-        await app.publish(ControlAck(resource=msg.resource, state=StateEnum.rejected, message=reason))
+        logger.warning("control change rejected", resource=str(msg.resource), reason=reason, change=msg.trace_id)
+        await app.publish(ControlAck.of(msg, StateEnum.rejected, message=reason))  # carries the change id
         return
     # Write the setpoint to the equipment here (PLC, Modbus, API); publish StateEnum.failed when it raises.
-    logger.info("control change applied", resource=str(msg.resource), value=value)
-    await app.publish(ControlAck(resource=msg.resource, state=StateEnum.applied, message="applied"))
+    logger.info("control change applied", resource=str(msg.resource), value=value, change=msg.trace_id)
+    await app.publish(ControlAck.of(msg, StateEnum.applied, message="applied"))
 
 
 @app.stream(inputs=["pressure"])  # OUTPUT: standalone control change (default: embed it in a Recommendation)
@@ -87,6 +87,7 @@ from __future__ import annotations
 
 from datetime import timedelta
 from pathlib import Path
+from uuid import uuid4
 
 import main
 import pytest
@@ -116,12 +117,14 @@ def _harness() -> KelvinAppTest:
 @pytest.mark.asyncio
 @pytest.mark.parametrize(("value", "state"), [(55.0, "applied"), (100.0, "applied"), (150.0, "rejected")])
 async def test_on_control_change_acks(value: float, state: str) -> None:
+    change = uuid4()  # the platform sends the control change id as the setpoint's trace_id
     async with _harness() as harness:
         # A control change ARRIVES as a primitive on the CC datastream, not as the ControlChange builder.
-        await harness.publish(Number(resource=KRNAssetDataStream("pump-01", "valve_setpoint"), payload=value))
+        resource = KRNAssetDataStream("pump-01", "valve_setpoint")
+        await harness.publish(Number(resource=resource, payload=value, trace_id=str(change)))
         await harness.run_until_idle()
     acks = [o for o in harness.outputs if isinstance(o, ControlChangeAck)]  # ControlAck -> ControlChangeAck
-    assert [a.payload.state for a in acks] == [state]
+    assert [(a.payload.state, a.payload.control_change_id) for a in acks] == [(state, change)]
 
 
 @pytest.mark.asyncio
@@ -157,7 +160,7 @@ def test_from_message_restores_queueing_not_the_delta() -> None:
 
 ## Rules
 - **Standalone wire shape.** `expiration_date` (absolute, or `timedelta` from now) and `expiration_delta` both resolve to the absolute `expiration_date` at build time, so `expiration_delta=timedelta(minutes=10)` and `expiration_date=timedelta(minutes=10)` send the same message; `retry_interval` is sent as `timeout`; `queueing` takes a `ControlChangeQueueing`.
-- **Who sees what.** The setpoint reaches `on_control_change` as a plain `Number` / `Boolean` / `String`; the sender's statuses reach `on_control_status` as `ControlChangeStatus` (`payload.control_change_id` is the `msg.id` of the change it sent). Acknowledge with `ControlAck(resource, state, message=None, before=None, after=None, metadata=None)`: it has no `trace_id` field. Log `msg.trace_id` in `on_control_change`; on a sample that is not a control change it is `None`.
+- **Who sees what.** The setpoint reaches `on_control_change` as a plain `Number` / `Boolean` / `String`; its `msg.trace_id` (a `str`) is the control change id: log it; on a sample that is not a control change it is `None`. The sender's statuses reach `on_control_status` as `ControlChangeStatus` (`payload.control_change_id` is the `msg.id` of the change it sent). Acknowledge with `ControlAck.of(msg, state, message=None, before=None, after=None, metadata=None)`: it answers on `msg.resource` (`ValueError` off an asset datastream) and sets `control_change_id` from `msg.trace_id` when that is a hyphenated UUID, else leaves it unset. Never `msg.id` (the setpoint's own id) and never a hand-built `ControlChangeAck`; `ControlAck(resource, state, ..., control_change_id=None)` is the form without the setpoint in hand.
 - **Status.** `on_control_status` observes, it does not ack; the excursion guard is the `_open` set in the code above.
 - **Builder limits:** a standalone `ControlChange` needs exactly one of `expiration_date` / `expiration_delta` (`ValueError`: both at construction, neither at `to_message()`); `expiration_delta` is > 0 (`ValidationError`); `retry_interval` and its deprecated alias `timeout` together raise `ValueError`.
 - **Inputs** arrive as `Number` / `Boolean` / `String` messages (`msg.payload` is the setpoint). The SDK routes a message to `on_control_change` by the datastream's way in the runtime manifest (`input_cc`, `input_cc_output`), so tests declare it (`from_app_yaml` does; else `ManifestBuilder.add_control_change_input`). Ack with `applied`, `rejected` or `failed`; `before` / `after` `ValuePoint`s and `metadata` are optional. Never ack a datastream the app receives no control changes on.

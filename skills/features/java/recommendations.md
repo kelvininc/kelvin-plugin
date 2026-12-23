@@ -114,7 +114,7 @@ public final class Main {
 | `expiresIn(Duration)` / `expiresAt(Instant)` | `expirationDate()`, absolute | one of the two or neither; `expiresIn` resolves at `build()` on the wall clock: to count from the app's clock, `expiresAt(clock.now().plus(d))` |
 | `description(String)` | `description()` | what the operator reads: observed value, limit, proposed value |
 | `confidence(int)` | `confidence()` | 1 to 4, else `IllegalArgumentException` at the call |
-| `controlChange(ControlChange.Builder)` | `actions().controlChanges()` | `expiresIn` becomes `expirationDelta()` in seconds, `expiresAt` the date, neither inherits the recommendation's; `retryInterval` is `timeout()`; `id`, `traceId`, `from`, `queueing` pass through when set |
+| `controlChange(ControlChange.Builder)` | `actions().controlChanges()` | `expiresIn` becomes `expirationDelta()` in seconds, `expiresAt` the date, neither inherits the recommendation's; `retryInterval` is `timeout()`; `id`, `traceId`, `from(ValuePoint)`, `queueing(Queueing)` (both in `ai.kelvin.sdk.message`) pass through when set |
 | `customAction(CustomAction.Builder)` | `actions().customActions()` | its expiration is required and absolute: `expiresIn` resolves from now at `build()`, not from acceptance; `id`, `traceId` pass through when set |
 | `evidence(Evidence)` / `evidences(List)` | `evidences()` | [evidences.md](../evidences.md) |
 | `metadata(Map)` | `metadata()` | a free JSON object; the platform's API can replace it later |
@@ -230,7 +230,7 @@ class MainTest {
 ```
 
 ## Rules
-- **Expiration.** The nested `ControlChange.Builder` takes `expiresIn` (sent as a delta from acceptance), `expiresAt`, or neither and inherits the recommendation's date; with nothing to inherit, `build()` throws `IllegalStateException`.
+- **Expiration.** The nested `ControlChange.Builder` takes `expiresIn` (sent as a delta from acceptance), `expiresAt`, or neither and inherits the recommendation's date; with nothing to inherit, `build()` throws `IllegalStateException`. Every instant on the wire is cut to microseconds: a decoded `expirationDate()` can differ from the `Instant` built by less than one.
 - **What comes back.** `onControlStatus` receives the `ControlChangeStatus` messages, `onCustomActionReport` one `CustomActionReport` per action ([custom-actions.md](../custom-actions.md)); the Java SDK has no API client, so the recommendation's own state (`pending`, `accepted`, `rejected`) is not readable from the app.
 - **Relative setpoints.** Keep the last setpoint per asset in a filtered handler on the setpoint stream (`Filter.inputs("speed_setpoint").as(NumberData.class)`); recommend nothing until one has been seen.
 - **Ids.** `build()` mints the id (random unless `.id(uuid)`): keep `recommendation.id()` from the built message and publish that object. Nested control changes and custom actions keep an id and a trace id only when the app sets them (`id(...)`, `traceId(...)` on their builders); the recommendation's own `traceId(...)` lands on the envelope and in the payload.

@@ -122,7 +122,7 @@ Handlers: each `On…` method takes a `Func<…, CancellationToken, Task>`, may 
 | `OnInsight` | `Insight` | an insight delivered to the app (`data_tags.inputs`) | [insights.md](../insights.md) |
 | `OnError` | `HandlerError` (the handler's name, the exception) | after a handler, task, timer or schedule threw (already logged) | [runtime-behaviour.md](../runtime-behaviour.md) |
 
-Filters (`Kelvin.Sdk.Filter`, for `app.On(filter, handler)` and `app.OpenStream(filter)`): `Inputs(names)`, `Assets(names)`, `Resources(krns)`, `Data()`, `OfType<T>()`, `DataQuality()`, `ControlStatus()`, `CustomActions()`, `CustomActionReports()`, `Insights()`, `Where<T>(predicate)`; combine with `.And(filter)`, `.Or(filter)`, `.Where(predicate)`, and narrow with `.OfType<NumberData>()`: `Filter.Inputs("temperature").And(Filter.Assets("pump-001")).OfType<NumberData>()`.
+Filters (`Kelvin.Sdk.Filter`, for `app.On(filter, handler)` and `app.OpenStream(filter)`): `Inputs(names)`, `Assets(names)`, `Resources(krns)`, `Data()`, `OfType<T>()`, `DataQuality()` (one kind: `AssetDataQuality()`, `AssetDatastreamDataQuality()`), `ControlStatus()`, `CustomActions()`, `CustomActionReports()`, `Insights()`, `Where<T>(predicate)`; combine with `.And(filter)`, `.Or(filter)`, `.Where(predicate)`, and narrow with `.OfType<NumberData>()`: `Filter.Inputs("temperature").And(Filter.Assets("pump-001")).OfType<NumberData>()`.
 
 ## Configuration and parameters
 - A limit the operator tunes per asset is a parameter read per message: `app.Configuration.Assets.TryGetValue(asset, out var info) && info.Parameters.TryGetValue(name, out var value) && value.TryGetDouble(out var limit)`, else a fallback ([parameters.md](../parameters.md)); `MaxTemperature` above is the constant to replace.

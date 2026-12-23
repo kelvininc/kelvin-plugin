@@ -1,7 +1,7 @@
 # control-change-handler
 
-**Shape:** `@app.on_control_change` → validate against per-asset limits → `ControlAck`
-(applied/rejected) → mirror the applied value on an output stream.
+**Shape:** `@app.on_control_change` → validate against per-asset limits → `ControlAck.of(msg, ...)`
+(applied/rejected/failed, with the change id from `msg.trace_id`) → mirror the applied value on an output stream.
 
 **Use when the user says:** "the app receives setpoints/commands from the platform", "apply a
 setpoint to the PLC/equipment", "reject values outside the safe range", "acknowledge control changes".

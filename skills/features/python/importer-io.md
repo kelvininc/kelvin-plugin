@@ -72,7 +72,7 @@ from kelvin.message import AssetDataMessage, ControlAck, StateEnum
 async def on_control_change(msg: AssetDataMessage) -> None:
     target = app.assets[msg.resource.asset].datastreams[msg.resource.data_stream].configuration
     logger.info("write to external system", target=target, value=msg.payload)  # the external write goes here
-    await app.publish(ControlAck(resource=msg.resource, state=StateEnum.applied))
+    await app.publish(ControlAck.of(msg, StateEnum.applied))  # carries the change id (msg.trace_id)
 ```
 Custom actions on an importer use the top-level `custom_actions:` block and `@app.on_custom_action` exactly as on a SmartApp ([custom-actions.md](../custom-actions.md)); they are independent of `importer_io[].control`.
 

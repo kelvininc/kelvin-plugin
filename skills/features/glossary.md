@@ -1,6 +1,10 @@
 # Glossary
 
 - **SmartApp** (`type: app`): logic over platform data; reads streams of its assets, publishes the rest below.
+- **Process app** (`type: process`): logic over the connected assets of one Process; Python only.
+- **Process**: a set of assets joined by directed relationships, defined on the platform; a process app is deployed on one.
+- **Node**: a role in a process app (`source_tank`, `pump`) that assets of the Process are bound to at deployment.
+- **Relationship**: a directed connection between two assets of a Process, with an optional type.
 - **Importer**: brings external data in; the operator maps assets and streams to it at deployment.
 - **Exporter**: sends Kelvin data out; operator-mapped like an importer, publishes nothing back.
 - **Docker app**: any container that needs no platform data and no SDK runtime.
